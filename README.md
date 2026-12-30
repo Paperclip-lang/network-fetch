@@ -2,12 +2,12 @@
 
 `@network/fetch` is an experimental Paperclip package for HTTP and HTTPS. It uses Paper's `std:http`, `std:json`, `std:bytes` and `std:io` modules.
 
-## Use from a checkout
+## Install with Paperclip
 
-Import the package entry point by relative path. The current Paper compiler resolves relative imports, and the package name in the manifest is reserved for a future Paperclip resolver.
+Run `paperclip add @network/fetch` in your project. A Paper compiler with [package resolution](https://github.com/nedobylskiy/paper-compiler/commit/74d37a4ee2633c76bc5aa522bcf6cb52de6b3034) finds the installed package in `paper_modules/`. To use the synchronous API on the Paper `v0.1.0` release, import from `./paper_modules/@network/fetch/src/fetch`. When running the examples in this repository, imports are relative to the checkout.
 
 ```typescript
-import { fetch } from "./src/fetch";
+import { fetch } from "@network/fetch";
 import { JSON } from "std:json";
 
 function main(): void {
@@ -33,10 +33,10 @@ Run the [JSON example](examples/fetch-json.paper) with `paper run examples/fetch
 
 ## Async client
 
-Import `fetchAsync`, `fetchWithAsync`, `fetchStreamAsync` and `fetchStreamWithAsync` from `./src/async`. This entry point requires a Paper compiler with `std:http.getAsync`, `requestAsync` and `getStreamAsync`. The synchronous entry point also works on the Paper 0.1.0 release.
+Import `fetchAsync`, `fetchWithAsync`, `fetchStreamAsync` and `fetchStreamWithAsync` from `@network/fetch/async`. This entry point requires a Paper compiler with `std:http.getAsync`, `requestAsync` and `getStreamAsync`. The synchronous entry point also works on the Paper 0.1.0 release.
 
 ```typescript
-import { fetchStreamAsync } from "./src/async";
+import { fetchStreamAsync } from "@network/fetch/async";
 import { io, pipe } from "std:io";
 
 async function main(): void {
