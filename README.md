@@ -1,6 +1,6 @@
 # network-fetch
 
-`@paperclip-lang/network-fetch` is an experimental Paperclip package for HTTP and HTTPS. It uses Paper's `std:http`, `std:json`, `std:bytes` and `std:io` modules.
+`@network/fetch` is an experimental Paperclip package for HTTP and HTTPS. It uses Paper's `std:http`, `std:json`, `std:bytes` and `std:io` modules.
 
 ## Use from a checkout
 

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "name": "@paperclip-lang/network-fetch",
+  "name": "@network/fetch",
   "version": "0.2.0",
   "description": "A Fetch-inspired HTTP and HTTPS client for Paper with JSON responses and streaming downloads.",
   "keywords": ["paper", "paperclip", "fetch", "http", "https", "streaming"],
