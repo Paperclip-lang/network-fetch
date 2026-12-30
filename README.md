@@ -77,3 +77,7 @@ PAPER_CLI=/path/to/paper/bin/paper.mjs node --test tests/fetch.test.mjs
 ```
 
 The tests use a loopback HTTP server to verify metadata, POST requests, redirects, JSON diagnostics and byte-for-byte streaming into a file.
+
+## License
+
+This package is licensed under the [Apache License 2.0](LICENSE).
