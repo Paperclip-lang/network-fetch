@@ -1,0 +1,61 @@
+import { bytes as byteUtils, ByteBuffer } from "std:bytes";
+import { http, HttpResponse, HttpStreamResponse } from "std:http";
+import { JSON, JsonParseResult } from "std:json";
+
+export class RequestInit {
+    public method: string;
+    public body: string;
+    public headers: string[];
+
+    public constructor(method: string, body: string, headers: string[]) {
+        this.method = copy method;
+        this.body = copy body;
+        this.headers = copy headers;
+    }
+}
+
+export class Response {
+    public status: i32;
+    public ok: bool;
+    public error: string;
+    private raw: HttpResponse;
+
+    public constructor(move raw: HttpResponse) {
+        this.status = raw.status;
+        this.ok = raw.error.length == 0 && raw.status >= 200 && raw.status < 300;
+        this.error = copy raw.error;
+        this.raw = move raw;
+    }
+
+    public text(): string {
+        return copy this.raw.body;
+    }
+
+    public bytes(): ByteBuffer {
+        return byteUtils.fromString(this.raw.body);
+    }
+
+    public json(): JsonParseResult {
+        return JSON.parse(this.raw.body);
+    }
+
+    public header(name: string): string {
+        return http.header(this.raw.headers, name);
+    }
+}
+
+export function fetch(url: string): Response {
+    return new Response(http.get(url));
+}
+
+export function fetchWith(url: string, init: RequestInit): Response {
+    return new Response(http.request(init.method, url, init.body, init.headers));
+}
+
+export function fetchStream(url: string): HttpStreamResponse {
+    return http.getStream(url);
+}
+
+export function fetchStreamWith(url: string, headers: string[]): HttpStreamResponse {
+    return http.getStream(url, headers);
+}

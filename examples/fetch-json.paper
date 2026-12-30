@@ -1,0 +1,25 @@
+import { argv } from "std:process";
+import { JSON } from "std:json";
+import { fetch } from "../src/fetch";
+
+function main(): void {
+    const args = argv;
+    if (args.length != 2) {
+        print("Usage: fetch-json URL");
+        return;
+    }
+
+    const response = fetch(args[1]);
+    if (response.error.length > 0) {
+        print(response.error);
+        return;
+    }
+    if (!response.ok) {
+        print(response.status);
+        return;
+    }
+
+    const parsed = response.json();
+    if (parsed.ok) print(JSON.stringify(parsed.value));
+    else print(parsed.message);
+}

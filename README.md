@@ -1,0 +1,59 @@
+# network-fetch
+
+`@paperclip-lang/network-fetch` is an experimental Paperclip package for HTTP and HTTPS. It uses Paper's `std:http`, `std:json`, `std:bytes` and `std:io` modules.
+
+## Use from a checkout
+
+Import the package entry point by relative path. The current Paper compiler resolves relative imports, and the package name in the manifest is reserved for a future Paperclip resolver.
+
+```typescript
+import { fetch } from "./src/fetch";
+import { JSON } from "std:json";
+
+function main(): void {
+    const response = fetch("https://registry.npmjs.org/is-number/latest");
+    if (response.ok) {
+        const document = response.json();
+        if (document.ok) print(JSON.asString(JSON.get(document.value, "version")));
+        else print(document.message);
+    } else if (response.error.length > 0) {
+        print(response.error);
+    } else {
+        print(response.status);
+    }
+}
+```
+
+- `fetch(url)` sends a buffered GET. `fetchWith(url, init)` takes `new RequestInit(method, body, headers)`, where headers are lines such as `"Content-Type: application/json"`.
+- `Response` exposes `status`, `ok` and `error` along with `text()`, `bytes()`, `json()` and `header(name)`. The `ok` flag is true for 2xx responses. A redirect comes back as a 3xx response with a `Location` header. The `json()` method returns a `JsonParseResult` with parse diagnostics on malformed input.
+- `fetchStream(url)` and `fetchStreamWith(url, headers)` return a `HttpStreamResponse`. Check its status and error before passing its `body` to `await pipe(response.body, io.openWrite(path))` in an async function. The transfer uses bounded chunks.
+- Request setup and buffered calls are synchronous, matching `std:http`. A reported HTTP or TLS setup error uses `status == 0` and the error string. Native socket I/O failures follow the compiler runtime's diagnostic behavior.
+
+Run the [JSON example](examples/fetch-json.paper) with `paper run examples/fetch-json.paper -- https://registry.npmjs.org/is-number/latest`.
+
+## Paperclip manifest
+
+[`paperclip.json`](paperclip.json) is a draft package format. Version ranges use SemVer. The current compiler reads the Paper source directly.
+
+| Field | Role |
+| --- | --- |
+| `manifestVersion` | Version of the Paperclip manifest format |
+| `name`, `version`, `description`, `keywords` | Package identity and discoverability |
+| `repository`, `homepage`, `bugs` | Links to code, documentation and issues |
+| `main`, `exports` | Default Paper file and public import paths |
+| `files` | Files to include in a package, alongside its manifest |
+| `engines.paper` | Supported versions of the Paper compiler |
+| `dependencies`, `devDependencies` | Packages required by consumers or during development |
+| `peerDependencies` | Compatible package versions provided by the consuming project |
+| `optionalDependencies` | Dependencies whose installation is optional |
+| `scripts` | Named project commands |
+
+## Tests
+
+Use Node.js 20+ and a working [Paper 0.1.0 compiler](https://github.com/nedobylskiy/paper-compiler/releases/tag/v0.1.0). By default the tests use a sibling `paper-compiler` checkout. Set `PAPER_CLI` to an unpacked release's `bin/paper.mjs` to test against that build.
+
+```sh
+PAPER_CLI=/path/to/paper/bin/paper.mjs node --test tests/fetch.test.mjs
+```
+
+The tests use a loopback HTTP server to verify metadata, POST requests, redirects, JSON diagnostics and byte-for-byte streaming into a file.
