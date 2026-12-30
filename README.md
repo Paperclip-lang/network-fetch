@@ -31,6 +31,26 @@ function main(): void {
 
 Run the [JSON example](examples/fetch-json.paper) with `paper run examples/fetch-json.paper -- https://registry.npmjs.org/is-number/latest`.
 
+## Async client
+
+Import `fetchAsync`, `fetchWithAsync`, `fetchStreamAsync` and `fetchStreamWithAsync` from `./src/async`. This entry point requires a Paper compiler with `std:http.getAsync`, `requestAsync` and `getStreamAsync`. The synchronous entry point also works on the Paper 0.1.0 release.
+
+```typescript
+import { fetchStreamAsync } from "./src/async";
+import { io, pipe } from "std:io";
+
+async function main(): void {
+    const response = await fetchStreamAsync("https://example.org/archive.tgz");
+    if (response.status == 200 && response.error.length == 0) {
+        const output = io.openWrite("archive.tgz");
+        const downloaded = await pipe(response.body, output);
+        print(downloaded);
+    }
+}
+```
+
+The async calls run network I/O on a worker. For a streamed response, awaiting the request gives you its headers and body stream. Use `await pipe(...)` to transfer the body on a worker as well. Async wrappers take ownership of their managed arguments. Pass string literals directly, or use `move` or `copy` for existing variables.
+
 ## Paperclip manifest
 
 [`paperclip.json`](paperclip.json) is a draft package format. Version ranges use SemVer. The current compiler reads the Paper source directly.
@@ -50,7 +70,7 @@ Run the [JSON example](examples/fetch-json.paper) with `paper run examples/fetch
 
 ## Tests
 
-Use Node.js 20+ and a working [Paper 0.1.0 compiler](https://github.com/nedobylskiy/paper-compiler/releases/tag/v0.1.0). By default the tests use a sibling `paper-compiler` checkout. Set `PAPER_CLI` to an unpacked release's `bin/paper.mjs` to test against that build.
+Use Node.js 20+ and a Paper compiler with async HTTP for the full suite. By default the tests use a sibling `paper-compiler` checkout. Set `PAPER_CLI` to select another compiler. Use `PAPER_FETCH_SYNC_ONLY=1` to run the synchronous tests against the [Paper 0.1.0 release](https://github.com/nedobylskiy/paper-compiler/releases/tag/v0.1.0).
 
 ```sh
 PAPER_CLI=/path/to/paper/bin/paper.mjs node --test tests/fetch.test.mjs

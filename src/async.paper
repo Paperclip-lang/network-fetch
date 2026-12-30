@@ -1,0 +1,20 @@
+import { http, HttpStreamResponse } from "std:http";
+import { RequestInit, Response } from "./fetch";
+
+export async function fetchAsync(move url: string): Response {
+    const raw = await http.getAsync(url);
+    return new Response(move raw);
+}
+
+export async function fetchWithAsync(move url: string, move init: RequestInit): Response {
+    const raw = await http.requestAsync(init.method, url, init.body, init.headers);
+    return new Response(move raw);
+}
+
+export async function fetchStreamAsync(move url: string): HttpStreamResponse {
+    return await http.getStreamAsync(url);
+}
+
+export async function fetchStreamWithAsync(move url: string, move headers: string[]): HttpStreamResponse {
+    return await http.getStreamAsync(url, headers);
+}

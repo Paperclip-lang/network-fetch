@@ -142,3 +142,55 @@ test("fetchWith sends method, data and headers, and stream responses pipe binary
     ["GET", "/download", undefined],
   ]);
 });
+
+test("async fetch makes progress while a request is waiting and can pipe its response",
+  { skip: process.env.PAPER_FETCH_SYNC_ONLY === "1" }, async t => {
+  let pending;
+  let receivedPost;
+  let streamed = false;
+  function release() {
+    if (pending && streamed) pending.end("unblocked");
+  }
+  const { temp, url } = await fixture(t, (request, response) => {
+    if (request.url === "/pending") {
+      pending = response;
+      release();
+    } else if (request.url === "/post") {
+      const chunks = [];
+      request.on("data", chunk => chunks.push(chunk));
+      request.on("end", () => {
+        receivedPost = Buffer.concat(chunks).toString();
+        response.writeHead(201).end(receivedPost);
+      });
+    } else {
+      streamed = true;
+      assert.equal(request.headers["x-client"], "async");
+      response.end("streamed");
+      release();
+    }
+  });
+
+  const output = await paper(temp, `
+    import { fetchAsync, fetchWithAsync, fetchStreamWithAsync } from "./src/async";
+    import { RequestInit } from "./src/fetch";
+    import { io, pipe } from "std:io";
+    import { bytes } from "std:bytes";
+
+    async function main(): void {
+      const pending = fetchAsync("${url}/pending");
+      const init = new RequestInit("POST", "payload", []);
+      const posted = await fetchWithAsync("${url}/post", move init);
+      print(posted.status);
+      print(posted.text());
+      const download = await fetchStreamWithAsync("${url}/download", ["X-Client: async"]);
+      const output = io.memory();
+      const received = await pipe(download.body, output);
+      print(received);
+      print(bytes.toString(output.read()));
+      const result = await pending;
+      print(result.text());
+    }
+  `);
+  assert.equal(receivedPost, "payload");
+  assert.equal(output, "201\npayload\n8\nstreamed\nunblocked\n");
+});

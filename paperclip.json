@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "name": "@paperclip-lang/network-fetch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Fetch-inspired HTTP and HTTPS client for Paper with JSON responses and streaming downloads.",
   "keywords": ["paper", "paperclip", "fetch", "http", "https", "streaming"],
   "homepage": "https://github.com/Paperclip-lang/network-fetch#readme",
@@ -14,7 +14,8 @@
   },
   "main": "./src/fetch.paper",
   "exports": {
-    ".": "./src/fetch.paper"
+    ".": "./src/fetch.paper",
+    "./async": "./src/async.paper"
   },
   "files": ["src", "README.md"],
   "engines": {
